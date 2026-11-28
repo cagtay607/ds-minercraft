@@ -1,9 +1,0 @@
-      - name: Kutuphaneleri hazirla
-        run: |
-          if [ ! -d /opt/devkitpro/libnds ]; then
-            for i in 1 2 3; do
-              dkp-pacman -S --noconfirm nds-dev && break
-              echo "Deneme $i basarisiz, tekrar..."; sleep 15
-            done
-          fi
-          ls /opt/devkitpro/libnds
