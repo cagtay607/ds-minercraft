@@ -1,36 +1,60 @@
-name: Build NDS
 
+Build
+ · YML
+name: Build NDS
+ 
 on:
   push:
     branches: [ main, master ]
     tags: [ 'v*' ]
   pull_request:
   workflow_dispatch:
-
+ 
 jobs:
   build:
     runs-on: ubuntu-latest
     container: skylyrac/blocksds:slim-latest
-
+ 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Derle
+ 
+      - name: Repo icerigini goster
         run: |
-          echo "BLOCKSDS=$BLOCKSDS"
-          ls "$BLOCKSDS/sys/default_makefiles" || true
-          make
-
+          ls -R . | grep -v '^./.git' | head -50
+          test -f source/main.c || (echo "HATA: source/main.c yok"; exit 1)
+          test -f source/ds_input.h || (echo "HATA: source/ds_input.h yok"; exit 1)
+ 
+      - name: Makefile uret
+        run: |
+          rm -f Makefile makefile GNUmakefile
+          printf '%s\n' \
+            'BLOCKSDS ?= /opt/blocksds/core' \
+            'BLOCKSDSEXT ?= /opt/blocksds/external' \
+            'NAME := MinerCraftDS' \
+            'GAME_TITLE := MinerCraft DS' \
+            'GAME_SUBTITLE1 := Voxel madencilik' \
+            'GAME_SUBTITLE2 := DS / DSi' \
+            'SOURCEDIRS := source' \
+            'INCLUDEDIRS := source' \
+            'LIBS := -lnds9' \
+            'LIBDIRS := $(BLOCKSDS)/libs/libnds' \
+            'include $(BLOCKSDS)/sys/default_makefiles/rom_arm9/Makefile' \
+            > Makefile
+          cat -A Makefile
+ 
+      - name: Derle
+        run: make
+ 
       - name: Artifact yukle
         uses: actions/upload-artifact@v4
         with:
           name: MinerCraftDS
           path: MinerCraftDS.nds
-
+ 
       - name: Release olustur (v* etiketi)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: MinerCraftDS.nds
-          
+ 
